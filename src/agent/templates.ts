@@ -917,10 +917,889 @@ export function autofinanceApp(): string {
 }
 
 /* ------------------------------------------------------------------ */
+/* 模板 6：2048 游戏                                                    */
+/* ------------------------------------------------------------------ */
 
-export type TemplateKind = 'autofinance' | 'todo' | 'expense' | 'habit' | 'landing'
+export function game2048App(): string {
+  const theme: Theme = { accent: '#f59e0b', accentSoft: '#fbbf24', title: '2048' }
+
+  const body = `  <style>
+    body{padding:28px 16px 56px}
+    .g-wrap{max-width:520px;margin:0 auto}
+    .g-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+    .g-head h1{font-size:38px;letter-spacing:-.04em;margin:0}
+    .scores{display:flex;gap:8px}
+    .score{min-width:78px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.09);text-align:center}
+    .score b{display:block;font-size:17px;line-height:1.2}
+    .score span{font-size:10.5px;color:#8b93a7;letter-spacing:.08em}
+    .g-bar{display:flex;gap:8px;margin-bottom:12px}
+    .g-bar button{padding:8px 12px;font-size:12.5px}
+    .g-board{position:relative;display:grid;gap:8px;padding:8px;border-radius:14px;
+      background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);touch-action:none}
+    .cell{position:relative;aspect-ratio:1/1;border-radius:9px;background:rgba(255,255,255,.045);
+      display:flex;align-items:center;justify-content:center;font-weight:700;
+      font-size:clamp(15px,5.2vw,26px);transition:transform .08s}
+    .cell.pop{animation:pop .12s ease}
+    @keyframes pop{from{transform:scale(.86)}to{transform:scale(1)}}
+    .g-over{position:absolute;inset:0;border-radius:14px;background:rgba(8,9,14,.78);
+      display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;backdrop-filter:blur(3px)}
+    .g-over.show{display:flex}
+    .g-over p{margin:0;font-size:18px;font-weight:600}
+    .hint{font-size:12px;color:#7d859b;margin-top:12px;text-align:center}
+  </style>
+  <div class="g-wrap">
+    <div class="g-head">
+      <h1>2048</h1>
+      <div class="scores">
+        <div class="score"><span>SCORE</span><b id="score">0</b></div>
+        <div class="score"><span>BEST</span><b id="best">0</b></div>
+      </div>
+    </div>
+    <div class="g-bar">
+      <button id="undo" class="ghost">撤销上一步</button>
+      <button id="restart">新游戏</button>
+    </div>
+    <div class="g-board" id="board">
+      <div class="g-over" id="over"><p id="overText">游戏结束</p><button id="again">再来一局</button></div>
+    </div>
+    <p class="hint" id="hint">方向键 / WASD / 滑动屏幕合并数字，目标 2048</p>
+  </div>`
+
+  const script = `  var KEY = 'atoms.game2048.v1';
+  var SIZE = 4;
+  var TARGET = 2048;
+  var board = [];
+  var score = 0;
+  var best = 0;
+  var prev = null;
+  var over = false;
+  var won = false;
+
+  var COLORS = {
+    2:'#2b3245',4:'#33405a',8:'#4a5f8f',16:'#5b73b8',32:'#4f7ecb',64:'#3f8ee0',
+    128:'#2fa8c9',256:'#22b3a4',512:'#2fb46b',1024:'#7fb51f',2048:'#e0a30f',4096:'#e0660f'
+  };
+
+  var boardEl = document.getElementById('board');
+  var overEl = document.getElementById('over');
+  var overText = document.getElementById('overText');
+  var hintEl = document.getElementById('hint');
+
+  function blank() {
+    var rows = [];
+    for (var r = 0; r < SIZE; r++) {
+      var row = [];
+      for (var c = 0; c < SIZE; c++) row.push(0);
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var s = JSON.parse(raw) || {};
+        if (s.board && s.board.length === SIZE) {
+          board = s.board;
+          score = Number(s.score) || 0;
+          over = Boolean(s.over);
+          won = Boolean(s.won);
+        }
+        best = Number(s.best) || 0;
+      }
+    } catch (e) {}
+    if (!board.length) {
+      board = blank();
+      spawn();
+      spawn();
+    }
+    if (score > best) best = score;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ board: board, score: score, best: best, over: over, won: won }));
+    } catch (e) {}
+  }
+
+  function empty() {
+    var out = [];
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) if (!board[r][c]) out.push([r, c]);
+    }
+    return out;
+  }
+
+  function spawn() {
+    var cells = empty();
+    if (!cells.length) return;
+    var pick = cells[Math.floor(Math.random() * cells.length)];
+    board[pick[0]][pick[1]] = Math.random() < 0.9 ? 2 : 4;
+  }
+
+  function clone() {
+    return board.map(function (row) { return row.slice(); });
+  }
+
+  function slide(line) {
+    var vals = line.filter(function (v) { return v; });
+    var out = [];
+    for (var i = 0; i < vals.length; i++) {
+      if (vals[i] === vals[i + 1]) {
+        out.push(vals[i] * 2);
+        score += vals[i] * 2;
+        if (vals[i] * 2 >= TARGET) won = true;
+        i++;
+      } else {
+        out.push(vals[i]);
+      }
+    }
+    while (out.length < SIZE) out.push(0);
+    return out;
+  }
+
+  function same(a, b) {
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) if (a[r][c] !== b[r][c]) return false;
+    }
+    return true;
+  }
+
+  function move(dir) {
+    if (over) return;
+    var before = clone();
+    var snapshot = { board: clone(), score: score, over: over, won: won };
+
+    for (var i = 0; i < SIZE; i++) {
+      var line = [];
+      for (var j = 0; j < SIZE; j++) {
+        if (dir === 'left') line.push(board[i][j]);
+        else if (dir === 'right') line.push(board[i][SIZE - 1 - j]);
+        else if (dir === 'up') line.push(board[j][i]);
+        else line.push(board[SIZE - 1 - j][i]);
+      }
+      var merged = slide(line);
+      for (var k = 0; k < SIZE; k++) {
+        if (dir === 'left') board[i][k] = merged[k];
+        else if (dir === 'right') board[i][SIZE - 1 - k] = merged[k];
+        else if (dir === 'up') board[k][i] = merged[k];
+        else board[SIZE - 1 - k][i] = merged[k];
+      }
+    }
+
+    if (same(before, board)) return;
+
+    prev = snapshot;
+    spawn();
+    if (score > best) best = score;
+    if (!canMove()) over = true;
+    save();
+    render(true);
+  }
+
+  function canMove() {
+    if (empty().length) return true;
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) {
+        var v = board[r][c];
+        if (c + 1 < SIZE && board[r][c + 1] === v) return true;
+        if (r + 1 < SIZE && board[r + 1][c] === v) return true;
+      }
+    }
+    return false;
+  }
+
+  function render(animate) {
+    boardEl.querySelectorAll('.cell').forEach(function (el) { el.remove(); });
+    boardEl.style.gridTemplateColumns = 'repeat(' + SIZE + ',1fr)';
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) {
+        var v = board[r][c];
+        var cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.textContent = v ? String(v) : '';
+        if (v) {
+          cell.style.background = COLORS[v] || '#c2410c';
+          cell.style.color = v >= 8 ? '#fff' : '#cfd6e6';
+          if (animate) {
+            cell.classList.add('pop');
+            setTimeout(function (el) { return function () { el.classList.remove('pop'); }; }(cell), 140);
+          }
+        }
+        boardEl.appendChild(cell);
+      }
+    }
+    document.getElementById('score').textContent = String(score);
+    document.getElementById('best').textContent = String(best);
+    overEl.classList.toggle('show', over || won);
+    overText.textContent = over ? '没有可移动的方块了' : '达成 ' + TARGET + '！';
+    document.getElementById('again').textContent = over ? '再来一局' : '继续挑战';
+  }
+
+  function restart() {
+    board = blank();
+    score = 0;
+    over = false;
+    won = false;
+    prev = null;
+    spawn();
+    spawn();
+    save();
+    render(false);
+  }
+
+  function undo() {
+    if (!prev) {
+      hintEl.textContent = '没有可撤销的步骤了';
+      return;
+    }
+    board = prev.board;
+    score = prev.score;
+    over = prev.over;
+    won = prev.won;
+    prev = null;
+    save();
+    render(false);
+  }
+
+  var KEYMAP = {
+    ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+    a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down'
+  };
+
+  window.addEventListener('keydown', function (e) {
+    var dir = KEYMAP[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    move(dir);
+  });
+
+  var start = null;
+  boardEl.addEventListener('touchstart', function (e) {
+    start = e.touches[0];
+  }, { passive: true });
+  boardEl.addEventListener('touchend', function (e) {
+    if (!start) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - start.clientX;
+    var dy = t.clientY - start.clientY;
+    start = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  });
+
+  document.getElementById('restart').addEventListener('click', restart);
+  document.getElementById('again').addEventListener('click', function () {
+    if (over) restart();
+    else { won = false; save(); render(false); }
+  });
+  document.getElementById('undo').addEventListener('click', undo);
+
+  load();
+  render(false);`
+
+  return wrap('2048 · 数字合并游戏', theme, body, script)
+}
+
+/* ------------------------------------------------------------------ */
+/* 模板 7：横版平台跳跃（超级马里奥风格）                                */
+/* ------------------------------------------------------------------ */
+
+export function platformerApp(): string {
+  const theme: Theme = { accent: '#e0533d', accentSoft: '#f28b6f', title: '超级跳跃冒险' }
+
+  const body = `  <style>
+    body{padding:22px 14px 48px}
+    .p-wrap{max-width:980px;margin:0 auto}
+    .p-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+    .p-head h1{font-size:24px;margin:0;letter-spacing:-.03em}
+    .p-head .muted{font-size:12px}
+    .hud{display:flex;gap:8px;flex-wrap:wrap}
+    .hud span{padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.09);font-size:12px;color:#cfd6e6}
+    .p-stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.1);
+      background:#0b1020;box-shadow:0 24px 60px -30px rgba(0,0,0,.9)}
+    canvas{display:block;width:100%;height:auto}
+    .overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+      gap:12px;background:rgba(6,8,16,.72);backdrop-filter:blur(4px);text-align:center;padding:20px}
+    .overlay.show{display:flex}
+    .overlay h2{margin:0;font-size:26px}
+    .overlay p{margin:0;color:#a9b1c4;font-size:13.5px;line-height:1.6}
+    .p-bar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .p-bar button{font-size:12.5px;padding:8px 12px}
+    .touch{display:none;gap:8px;margin-top:10px;justify-content:space-between}
+    .touch div{display:flex;gap:8px}
+    .touch button{width:64px;height:52px;font-size:18px}
+    @media(max-width:720px){.touch{display:flex}}
+  </style>
+  <div class="p-wrap">
+    <div class="p-head">
+      <div>
+        <h1>超级跳跃冒险</h1>
+        <p class="muted">横版平台跳跃：踩敌人、吃金币、跑到终点旗杆</p>
+      </div>
+      <div class="hud">
+        <span>金币 <b id="coins">0</b></span>
+        <span>生命 <b id="lives">3</b></span>
+        <span>最佳 <b id="best">0</b></span>
+      </div>
+    </div>
+    <div class="p-stage">
+      <canvas id="game" width="960" height="540"></canvas>
+      <div class="overlay" id="overlay">
+        <h2 id="ovTitle">准备出发</h2>
+        <p id="ovText">← → 或 A / D 移动，空格 / ↑ 跳跃</p>
+        <button id="ovBtn">开始游戏</button>
+      </div>
+    </div>
+    <div class="p-bar">
+      <button id="restart" class="ghost">重新开始</button>
+    </div>
+    <div class="touch">
+      <div><button id="left">←</button><button id="right">→</button></div>
+      <div><button id="jump">跳</button></div>
+    </div>
+  </div>`
+
+  const script = `  var KEY = 'atoms.platformer.v1';
+  var W = 960, H = 540, GROUND = 470;
+  var cvs = document.getElementById('game');
+  var ctx = cvs.getContext('2d');
+  var coinsEl = document.getElementById('coins');
+  var livesEl = document.getElementById('lives');
+  var bestEl = document.getElementById('best');
+  var overlay = document.getElementById('overlay');
+  var ovTitle = document.getElementById('ovTitle');
+  var ovText = document.getElementById('ovText');
+  var ovBtn = document.getElementById('ovBtn');
+
+  var best = 0;
+  try { best = Number(localStorage.getItem(KEY)) || 0; } catch (e) { best = 0; }
+
+  var platforms = [
+    { x: 0, y: GROUND, w: 720, h: 80 },
+    { x: 830, y: GROUND, w: 500, h: 80 },
+    { x: 1440, y: GROUND, w: 380, h: 80 },
+    { x: 1940, y: GROUND, w: 760, h: 80 },
+    { x: 2820, y: GROUND, w: 420, h: 80 },
+    { x: 340, y: 360, w: 150, h: 22 },
+    { x: 560, y: 280, w: 120, h: 22 },
+    { x: 900, y: 350, w: 160, h: 22 },
+    { x: 1180, y: 250, w: 120, h: 22 },
+    { x: 1500, y: 340, w: 150, h: 22 },
+    { x: 1720, y: 260, w: 130, h: 22 },
+    { x: 2050, y: 350, w: 160, h: 22 },
+    { x: 2280, y: 260, w: 150, h: 22 },
+    { x: 2520, y: 360, w: 140, h: 22 },
+    { x: 2900, y: 330, w: 180, h: 22 }
+  ];
+
+  var coinSeeds = [
+    [380, 315], [420, 315], [600, 235], [950, 305], [1010, 305],
+    [1230, 205], [1560, 295], [1770, 215], [2100, 305], [2330, 215],
+    [2570, 315], [2950, 285], [3010, 285], [3070, 285]
+  ];
+
+  var enemySeeds = [560, 1000, 1600, 2160, 2960, 2380];
+  var invuln = 0;
+
+  var player, coins, enemies, camera, score, lives, running, over, win, flagX;
+  var keys = { left: false, right: false, jump: false };
+  var raf = 0;
+  var last = 0;
+
+  function reset(full) {
+    player = { x: 70, y: GROUND - 60, w: 34, h: 52, vx: 0, vy: 0, onGround: false, face: 1 };
+    coins = coinSeeds.map(function (c) { return { x: c[0], y: c[1], got: false, t: Math.random() * 6 }; });
+    enemies = enemySeeds.map(function (x) {
+      return { x: x, y: GROUND - 34, w: 36, h: 34, vx: (Math.random() < 0.5 ? -1 : 1) * 1.4, alive: true, min: x - 90, max: x + 90 };
+    });
+    camera = 0;
+    score = 0;
+    flagX = 3110;
+    over = false;
+    win = false;
+    invuln = 0;
+    if (full) lives = 3;
+    updateHud();
+    hideOverlay();
+  }
+
+  function updateHud() {
+    coinsEl.textContent = String(score);
+    livesEl.textContent = String(lives);
+    bestEl.textContent = String(best);
+  }
+
+  function showOverlay(title, text, btn) {
+    ovTitle.textContent = title;
+    ovText.textContent = text;
+    ovBtn.textContent = btn;
+    overlay.classList.add('show');
+  }
+
+  function hideOverlay() { overlay.classList.remove('show'); }
+
+  function overlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function respawn() {
+    lives -= 1;
+    updateHud();
+    if (lives <= 0) {
+      over = true;
+      showOverlay('游戏结束', '金币 ' + score + '，再试一次？', '重新开始');
+      return;
+    }
+    player.x = 70;
+    player.y = GROUND - 60;
+    player.vx = 0;
+    player.vy = 0;
+    invuln = 150;
+    camera = 0;
+  }
+
+  function step(dt) {
+    var speed = 5.2;
+    if (keys.left) { player.vx = -speed; player.face = -1; }
+    else if (keys.right) { player.vx = speed; player.face = 1; }
+    else player.vx *= 0.72;
+
+    if (keys.jump && player.onGround) {
+      player.vy = -13.2;
+      player.onGround = false;
+      keys.jump = false;
+    }
+
+    player.vy += 0.62;
+    if (player.vy > 18) player.vy = 18;
+
+    player.x += player.vx * dt;
+    if (player.x < 0) player.x = 0;
+
+    for (var i = 0; i < platforms.length; i++) {
+      var p = platforms[i];
+      if (!overlap(player, p)) continue;
+      if (player.vx > 0) player.x = p.x - player.w;
+      else if (player.vx < 0) player.x = p.x + p.w;
+      player.vx = 0;
+    }
+
+    player.onGround = false;
+    player.y += player.vy * dt;
+
+    for (var j = 0; j < platforms.length; j++) {
+      var q = platforms[j];
+      if (!overlap(player, q)) continue;
+      if (player.vy >= 0 && player.y + player.h - player.vy * dt <= q.y + 6) {
+        player.y = q.y - player.h;
+        player.vy = 0;
+        player.onGround = true;
+      } else if (player.vy < 0) {
+        player.y = q.y + q.h;
+        player.vy = 0.5;
+      }
+    }
+
+    for (var k = 0; k < coins.length; k++) {
+      var c = coins[k];
+      if (c.got) continue;
+      c.t += dt * 0.08;
+      if (Math.abs((player.x + player.w / 2) - c.x) < 26 && Math.abs((player.y + player.h / 2) - c.y) < 30) {
+        c.got = true;
+        score += 1;
+        updateHud();
+      }
+    }
+
+    if (invuln > 0) invuln -= dt;
+
+    for (var m = 0; m < enemies.length; m++) {
+      var e = enemies[m];
+      if (!e.alive) continue;
+      e.x += e.vx * dt;
+      if (e.x < e.min) { e.x = e.min; e.vx *= -1; }
+      if (e.x > e.max) { e.x = e.max; e.vx *= -1; }
+      if (invuln > 0) continue;
+      if (!overlap(player, e)) continue;
+      if (player.vy > 2 && player.y + player.h - player.vy * dt <= e.y + 10) {
+        e.alive = false;
+        player.vy = -10;
+        score += 2;
+        updateHud();
+      } else {
+        respawn();
+        return;
+      }
+    }
+
+    if (player.y > H + 160) { respawn(); return; }
+    if (player.x + player.w > flagX) {
+      win = true;
+      over = true;
+      if (score > best) {
+        best = score;
+        try { localStorage.setItem(KEY, String(best)); } catch (e) {}
+        updateHud();
+      }
+      showOverlay('通关！', '金币 ' + score + ' · 最佳 ' + best, '再玩一次');
+      return;
+    }
+
+    camera = Math.max(0, Math.min(player.x - 360, 3400 - W));
+  }
+
+  function drawBackground() {
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#13213d');
+    g.addColorStop(0.55, '#284b74');
+    g.addColorStop(1, '#5c8fb0');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = 'rgba(255,255,255,.08)';
+    for (var i = 0; i < 5; i++) {
+      var cx = ((i * 260 - camera * 0.25) % 1400 + 1400) % 1400 - 100;
+      ctx.beginPath();
+      ctx.arc(cx, 90 + (i % 3) * 34, 44, 0, Math.PI * 2);
+      ctx.arc(cx + 46, 88 + (i % 3) * 34, 32, 0, Math.PI * 2);
+      ctx.arc(cx - 44, 96 + (i % 3) * 34, 28, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#1d3b4d';
+    for (var h = 0; h < 4; h++) {
+      var hx = ((h * 420 - camera * 0.45) % 1680 + 1680) % 1680 - 240;
+      ctx.beginPath();
+      ctx.moveTo(hx, GROUND);
+      ctx.quadraticCurveTo(hx + 170, 250, hx + 360, GROUND);
+      ctx.fill();
+    }
+  }
+
+  function drawPlatforms() {
+    for (var i = 0; i < platforms.length; i++) {
+      var p = platforms[i];
+      ctx.fillStyle = '#5b3a29';
+      ctx.fillRect(p.x - camera, p.y, p.w, p.h);
+      ctx.fillStyle = '#3f8f4a';
+      ctx.fillRect(p.x - camera, p.y, p.w, 12);
+      ctx.fillStyle = 'rgba(255,255,255,.07)';
+      for (var x = p.x; x < p.x + p.w; x += 40) {
+        ctx.fillRect(x - camera + 4, p.y + 18, 30, 8);
+      }
+    }
+  }
+
+  function drawCoins() {
+    for (var i = 0; i < coins.length; i++) {
+      var c = coins[i];
+      if (c.got) continue;
+      var cx = c.x - camera;
+      var wobble = 0.65 + Math.abs(Math.sin(c.t)) * 0.35;
+      ctx.save();
+      ctx.translate(cx, c.y + Math.sin(c.t * 1.6) * 4);
+      ctx.scale(wobble, 1);
+      ctx.fillStyle = '#f6c445';
+      ctx.beginPath();
+      ctx.arc(0, 0, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#c9971b';
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawEnemies() {
+    for (var i = 0; i < enemies.length; i++) {
+      var e = enemies[i];
+      if (!e.alive) continue;
+      var x = e.x - camera;
+      ctx.fillStyle = '#8b4a2f';
+      ctx.beginPath();
+      ctx.ellipse(x + e.w / 2, e.y + e.h / 2, e.w / 2, e.h / 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f3e7d3';
+      ctx.fillRect(x + 8, e.y + 12, 7, 7);
+      ctx.fillRect(x + e.w - 15, e.y + 12, 7, 7);
+      ctx.fillStyle = '#2a1b17';
+      ctx.fillRect(x + 10, e.y + 14, 3, 4);
+      ctx.fillRect(x + e.w - 13, e.y + 14, 3, 4);
+    }
+  }
+
+  function drawPlayer() {
+    var x = player.x - camera;
+    var y = player.y;
+    ctx.fillStyle = '#d94b3d';
+    ctx.fillRect(x + 4, y, player.w - 8, 16);
+    ctx.fillStyle = '#f2c49b';
+    ctx.fillRect(x + 6, y + 14, player.w - 12, 16);
+    ctx.fillStyle = '#2f6fd0';
+    ctx.fillRect(x + 2, y + 30, player.w - 4, 18);
+    ctx.fillStyle = '#22314f';
+    ctx.fillRect(x + 4, y + 46, 10, 6);
+    ctx.fillRect(x + player.w - 14, y + 46, 10, 6);
+    ctx.fillStyle = '#1b2438';
+    ctx.fillRect(x + (player.face > 0 ? player.w - 13 : 9), y + 20, 4, 4);
+  }
+
+  function drawFlag() {
+    var x = flagX - camera;
+    ctx.fillStyle = '#cfd6e6';
+    ctx.fillRect(x, GROUND - 190, 6, 190);
+    ctx.fillStyle = '#e0533d';
+    ctx.beginPath();
+    ctx.moveTo(x + 6, GROUND - 186);
+    ctx.lineTo(x + 70, GROUND - 166);
+    ctx.lineTo(x + 6, GROUND - 146);
+    ctx.fill();
+  }
+
+  function draw() {
+    drawBackground();
+    drawPlatforms();
+    drawCoins();
+    drawEnemies();
+    drawPlayer();
+    drawFlag();
+  }
+
+  function loop(ts) {
+    if (!running) return;
+    if (!last) last = ts;
+    var dt = Math.min(2.4, (ts - last) / 16.67);
+    last = ts;
+    if (!over) step(dt);
+    draw();
+    raf = requestAnimationFrame(loop);
+  }
+
+  function start() {
+    cancelAnimationFrame(raf);
+    running = true;
+    last = 0;
+    raf = requestAnimationFrame(loop);
+  }
+
+  var KEYMAP = {
+    ArrowLeft: 'left', ArrowRight: 'right', a: 'left', d: 'right', A: 'left', D: 'right',
+    ArrowUp: 'jump', ' ': 'jump', w: 'jump', W: 'jump'
+  };
+
+  window.addEventListener('keydown', function (e) {
+    var k = KEYMAP[e.key];
+    if (!k) return;
+    e.preventDefault();
+    keys[k] = true;
+  });
+  window.addEventListener('keyup', function (e) {
+    var k = KEYMAP[e.key];
+    if (!k) return;
+    keys[k] = false;
+  });
+
+  function hold(id, key) {
+    var el = document.getElementById(id);
+    el.addEventListener('pointerdown', function (e) { e.preventDefault(); keys[key] = true; });
+    el.addEventListener('pointerup', function () { keys[key] = false; });
+    el.addEventListener('pointerleave', function () { keys[key] = false; });
+  }
+  hold('left', 'left');
+  hold('right', 'right');
+  hold('jump', 'jump');
+
+  document.getElementById('restart').addEventListener('click', function () {
+    reset(true);
+    start();
+  });
+
+  ovBtn.addEventListener('click', function () {
+    reset(true);
+    start();
+  });
+
+  reset(true);
+  showOverlay('超级跳跃冒险', '← → 或 A / D 移动，空格 / ↑ 跳跃；踩敌人、吃金币，跑到终点', '开始游戏');
+  window.__atomsGame = function () {
+    return { x: Math.round(player.x), y: Math.round(player.y), coins: score, lives: lives, over: over, win: win };
+  };
+  draw();`
+
+  return wrap('超级跳跃冒险 · 横版平台游戏', theme, body, script)
+}
+
+/* ------------------------------------------------------------------ */
+/* 模板 8：计算器                                                       */
+/* ------------------------------------------------------------------ */
+
+export function calculatorApp(): string {
+  const theme: Theme = { accent: '#2563eb', accentSoft: '#60a5fa', title: '计算器' }
+
+  const body = `  <style>
+    body{padding:28px 16px 56px}
+    .c-wrap{max-width:360px;margin:0 auto}
+    .c-screen{padding:18px 16px;border-radius:16px;background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);text-align:right;margin-bottom:14px;min-height:96px;
+      display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+    .c-expr{font-size:13px;color:#8b93a7;min-height:18px;word-break:break-all}
+    .c-out{font-size:34px;font-weight:600;letter-spacing:-.02em;word-break:break-all}
+    .c-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .c-pad button{padding:15px 0;font-size:16px;border-radius:12px;font-weight:600}
+    .c-pad button.op{background:rgba(255,255,255,.08);color:#dfe5f5;box-shadow:none}
+    .c-pad button.eq{background:linear-gradient(180deg,var(--accent-soft),var(--accent))}
+    .c-pad button.fn{color:#a9b1c4;background:rgba(255,255,255,.04);box-shadow:none}
+    .c-history{margin-top:16px;font-size:12px;color:#8b93a7}
+    .c-history li{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px dashed rgba(255,255,255,.06)}
+    .c-history ul{list-style:none;margin:6px 0 0;padding:0}
+  </style>
+  <div class="c-wrap">
+    <div class="c-screen">
+      <div class="c-expr" id="expr"></div>
+      <div class="c-out" id="out">0</div>
+    </div>
+    <div class="c-pad" id="pad">
+      <button class="fn" data-k="clear">C</button>
+      <button class="fn" data-k="back">⌫</button>
+      <button class="fn" data-k="pct">%</button>
+      <button class="op" data-k="/">÷</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button class="op" data-k="*">×</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button class="op" data-k="-">−</button>
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button class="op" data-k="+">+</button>
+      <button data-k="0">0</button><button data-k=".">.</button>
+      <button class="fn" data-k="neg">±</button>
+      <button class="eq" data-k="=">=</button>
+    </div>
+    <div class="c-history">
+      <div>历史记录（本地保存）</div>
+      <ul id="history"></ul>
+    </div>
+  </div>`
+
+  const script = `  var KEY = 'atoms.calculator.v1';
+  var logs = [];
+  var expr = '';
+  var out = '0';
+
+  var exprEl = document.getElementById('expr');
+  var outEl = document.getElementById('out');
+  var historyEl = document.getElementById('history');
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) logs = JSON.parse(raw) || [];
+    } catch (e) { logs = []; }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(logs.slice(0, 20))); } catch (e) {}
+  }
+
+  function render() {
+    exprEl.textContent = expr || ' ';
+    outEl.textContent = out;
+    historyEl.innerHTML = '';
+    logs.slice(0, 6).forEach(function (h) {
+      var li = document.createElement('li');
+      var a = document.createElement('span');
+      a.textContent = h.e;
+      var b = document.createElement('b');
+      b.textContent = '= ' + h.r;
+      li.appendChild(a);
+      li.appendChild(b);
+      historyEl.appendChild(li);
+    });
+  }
+
+  function evaluate(text) {
+    var clean = text.replace(/[^0-9+\\-*/.%() ]/g, '');
+    if (!clean) return null;
+    try {
+      var v = Function('"use strict";return (' + clean + ')')();
+      if (typeof v !== 'number' || !isFinite(v)) return null;
+      return Math.round(v * 1e10) / 1e10;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function press(k) {
+    if (k === 'clear') { expr = ''; out = '0'; }
+    else if (k === 'back') { expr = expr.slice(0, -1); out = expr || '0'; }
+    else if (k === 'pct') { expr += '/100'; }
+    else if (k === 'neg') {
+      if (expr && expr[0] === '-') expr = expr.slice(1);
+      else expr = '-' + expr;
+    } else if (k === '=') {
+      var r = evaluate(expr);
+      if (r === null) { out = '算式有误'; render(); return; }
+      logs.unshift({ e: expr, r: String(r) });
+      logs = logs.slice(0, 20);
+      save();
+      out = String(r);
+      expr = String(r);
+    } else {
+      expr += k;
+    }
+    render();
+  }
+
+  document.getElementById('pad').addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    press(btn.getAttribute('data-k'));
+  });
+
+  var KEYMAP = { Enter: '=', Backspace: 'back', Escape: 'clear', x: '*', '×': '*' };
+  window.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k >= '0' && k <= '9') return press(k);
+    if (k === '.' || k === '+' || k === '-' || k === '*' || k === '/') return press(k);
+    if (KEYMAP[k]) {
+      e.preventDefault();
+      return press(KEYMAP[k]);
+    }
+  });
+
+  load();
+  render();`
+
+  return wrap('计算器', theme, body, script)
+}
+
+/* ------------------------------------------------------------------ */
+
+export type TemplateKind =
+  | 'autofinance'
+  | 'todo'
+  | 'expense'
+  | 'habit'
+  | 'landing'
+  | 'game2048'
+  | 'platformer'
+  | 'calculator'
 
 const KEYWORDS: Array<{ kind: TemplateKind; words: string[] }> = [
+  {
+    kind: 'platformer',
+    words: ['马里奥', 'mario', '平台跳跃', '横版', '跳跃游戏', '跑酷', '冒险游戏', '平台游戏'],
+  },
+  {
+    kind: 'calculator',
+    words: ['计算器', 'calculator', '四则运算', '算数', '算术'],
+  },
+  {
+    kind: 'game2048',
+    words: ['2048', '数字合并', '合并数字', '数字方块', '小游戏', '网页游戏', '游戏'],
+  },
   {
     kind: 'autofinance',
     words: ['汽车金融', '车贷', '购车', '买车', '贷款买车', '分期购车', '汽车贷款', '月供', '首付', '车价', '利率', '还款', '贷款'],
@@ -945,6 +1824,9 @@ export function pickTemplate(prompt: string): TemplateKind {
 
 /** 从已有 HTML 产物反推它属于哪一套模板，用于迭代时保留应用形态 */
 export function detectKindFromHtml(html: string): TemplateKind | null {
+  if (html.includes('atoms.game2048')) return 'game2048'
+  if (html.includes('atoms.platformer')) return 'platformer'
+  if (html.includes('atoms.calculator')) return 'calculator'
   if (html.includes('atoms.autofinance')) return 'autofinance'
   if (html.includes('atoms.expense')) return 'expense'
   if (html.includes('atoms.habit')) return 'habit'
@@ -955,6 +1837,12 @@ export function detectKindFromHtml(html: string): TemplateKind | null {
 
 export function renderTemplate(kind: TemplateKind): string {
   switch (kind) {
+    case 'game2048':
+      return game2048App()
+    case 'platformer':
+      return platformerApp()
+    case 'calculator':
+      return calculatorApp()
     case 'autofinance':
       return autofinanceApp()
     case 'expense':

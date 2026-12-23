@@ -2,6 +2,7 @@ import { ArrowRight, Check, Loader2, Play, Sparkles } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { AGENTS } from '../agent/roster'
 import { injectSeo, localRole, seoPackage } from '../agent/roles'
+import { scopeHtml } from '../lib/scope'
 import type { LlmSettings } from '../types'
 
 /* ------------------------------------------------------------------ */
@@ -275,7 +276,7 @@ export default function TeamDemo({ onStart }: { onStart: (prompt: string) => voi
                 <iframe
                   key={html.length}
                   title="AI 团队产物预览"
-                  srcDoc={html}
+                  srcDoc={scopeHtml(html, 'team-demo')}
                   sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"
                   className="h-full w-full border-0 bg-white"
                 />

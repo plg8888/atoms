@@ -1,12 +1,15 @@
-import { ArrowRight, Clock3, Compass, FolderOpen, Layers, Plus, Sparkles, Trash2, TrendingUp } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { ArrowRight, Clapperboard, Clock3, Compass, FolderOpen, Layers, Plus, Sparkles, Trash2, TrendingUp, X } from 'lucide-react'
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { AGENTS, AGENT_ORDER } from '../agent/roster'
 import type { Workspace } from '../hooks/useWorkspace'
 import { versionsRepo } from '../lib/db'
+import { scopeHtml } from '../lib/scope'
 import { formatRelative } from '../lib/utils'
 import { ENTRY_PATH, type Version } from '../types'
 import AgentAvatar from '../components/AgentAvatar'
 import Composer from '../components/Composer'
+
+const CreateStudio = lazy(() => import('../studio/create'))
 
 /* ------------------------------------------------------------------ */
 /* 首页                                                                */
@@ -40,6 +43,8 @@ const QUICK_STARTS = [
 ]
 
 export function HomeView({ ws }: { ws: Workspace }) {
+  const [createOpen, setCreateOpen] = useState(false)
+
   return (
     <div className="scroll-thin h-full overflow-y-auto">
       <div className="mx-auto w-full max-w-[880px] px-8 pb-16 pt-14">
@@ -90,6 +95,24 @@ export function HomeView({ ws }: { ws: Workspace }) {
             </button>
           ))}
         </div>
+
+        <button
+          onClick={() => setCreateOpen(true)}
+          className="mt-4 flex w-full items-center gap-3 rounded-[14px] border border-line bg-white px-4 py-3 text-left shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-card"
+        >
+          <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-primaryTint text-primary">
+            <Clapperboard className="h-4 w-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[12.5px] font-medium text-ink1">
+              创作台 · 文生图 / 短视频 / 剪辑
+            </span>
+            <span className="block text-[11px] text-ink3">
+              不离开这个页面，直接出图、出片、剪片
+            </span>
+          </span>
+          <span className="flex-none text-[11.5px] text-ink2">打开 →</span>
+        </button>
 
         {/* AI 团队 */}
         <section className="mt-14">
@@ -146,6 +169,35 @@ export function HomeView({ ws }: { ws: Workspace }) {
           </section>
         )}
       </div>
+
+      {createOpen && (
+        <div className="fixed inset-0 z-[70] flex flex-col bg-[#08090d]">
+          <div className="flex flex-none items-center justify-between border-b border-white/10 px-4 py-2">
+            <span className="inline-flex items-center gap-2 text-[12px] text-white/75">
+              <Clapperboard className="h-3.5 w-3.5" />
+              创作台
+            </span>
+            <button
+              onClick={() => setCreateOpen(false)}
+              className="inline-flex items-center gap-1 rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-white/60 hover:bg-white/10 hover:text-white"
+            >
+              <X className="h-3 w-3" />
+              关闭
+            </button>
+          </div>
+          <div className="min-h-0 flex-1">
+            <Suspense
+              fallback={
+                <div className="grid h-full place-items-center text-[12px] text-white/40">
+                  正在加载创作台…
+                </div>
+              }
+            >
+              <CreateStudio embedded />
+            </Suspense>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -224,6 +276,8 @@ export function ProjectsView({ ws }: { ws: Workspace }) {
           </div>
         )}
       </div>
+
+
     </div>
   )
 }
@@ -666,8 +720,8 @@ export function PublishedView({ ws, projectId }: { ws: Workspace; projectId: str
   return (
     <iframe
       title={project?.name ?? 'published'}
-      srcDoc={html}
-      sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"
+      srcDoc={scopeHtml(html, projectId)}
+      sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-downloads"
       className="h-full w-full border-0 bg-white"
     />
   )

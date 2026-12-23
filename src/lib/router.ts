@@ -11,6 +11,7 @@ export type Route =
   | { name: 'video' }
   | { name: 'game' }
   | { name: 'image' }
+  | { name: 'create' }
   | { name: 'project'; id: string }
   | { name: 'published'; id: string }
 
@@ -36,6 +37,8 @@ function parse(hash: string): Route {
       return { name: 'game' }
     case 'image':
       return { name: 'image' }
+    case 'create':
+      return { name: 'create' }
     case 'p':
       return param ? { name: 'published', id: param } : { name: 'published', id: '' }
     case 'project':

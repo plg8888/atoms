@@ -303,6 +303,13 @@ function Snow() {
 
 const SMALL_MODELS = [
   {
+    name: 'Atoms Creator',
+    desc: '文生图、短视频与剪辑台，一站出片',
+    tag: '创作',
+    path: '/create',
+    art: 'banana' as const,
+  },
+  {
     name: 'GPT6.3 Astra',
     desc: '一句提示词，打造可玩的 3D 游戏',
     tag: '3D',

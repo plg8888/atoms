@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Clapperboard,
   Compass,
   Clock3,
   FolderOpen,
@@ -17,6 +18,7 @@ const NAV = [
   { id: 'app', label: '首页', icon: Home, path: '/app' },
   { id: 'projects', label: '项目', icon: FolderOpen, path: '/projects' },
   { id: 'templates', label: '模板', icon: Layers, path: '/templates' },
+  { id: 'create', label: '创作台', icon: Clapperboard, path: '/create' },
   { id: 'discover', label: '发现', icon: Compass, path: '/discover' },
   { id: 'automations', label: '自动化', icon: Clock3, path: '/automations' },
   { id: 'analytics', label: '分析', icon: BarChart3, path: '/analytics' },

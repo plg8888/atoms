@@ -73,6 +73,7 @@ export function useWorkspace() {
   const pendingRef = useRef<string[]>([])
   const liveRef = useRef<Map<string, Message>>(new Map())
   const abortRef = useRef<AbortController | null>(null)
+  const prevActiveRef = useRef<string | null>(null)
   const localInitRef = useRef<string | null>(null)
   const activeVersionIdRef = useRef<string | null>(null)
 
@@ -115,6 +116,13 @@ export function useWorkspace() {
   /* ---------------- 打开项目时加载 ---------------- */
 
   useEffect(() => {
+    // 从 A 项目切到 B 项目时，中断 A 的生成，避免结果写进 B
+    const prev = prevActiveRef.current
+    prevActiveRef.current = activeId
+    if (prev && prev !== activeId) {
+      abortRef.current?.abort()
+      abortRef.current = null
+    }
     if (!activeId) {
       setMessages([])
       setVersions([])
@@ -256,10 +264,11 @@ export function useWorkspace() {
         },
         nextVersionIndex: () => versionsRef.current.length + 1,
         saveVersion: (v: Version) => {
+          void versionsRepo.put(v)
+          if (v.projectId !== activeIdRef.current) return
           versionsRef.current = [...versionsRef.current, v]
           setVersions(versionsRef.current)
           setActiveVersionId(v.id)
-          void versionsRepo.put(v)
           setStreamHtml(null)
         },
         issue: (payload) => setIssue(payload),
@@ -496,6 +505,7 @@ export function useWorkspace() {
   }, [])
 
   const goHome = useCallback(() => {
+    activeIdRef.current = null
     setActiveId(null)
   }, [])
 

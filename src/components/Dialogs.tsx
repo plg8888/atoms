@@ -338,8 +338,24 @@ export function SettingsDialog({ ws, onClose }: { ws: Workspace; onClose: () => 
               spellCheck={false}
             />
           </div>
+          <div>
+            <label className="mb-1.5 block text-[11px] font-medium text-ink2">图片模型（可选）</label>
+            <input
+              className="field font-mono text-[11.5px]"
+              value={form.imageModel ?? ''}
+              placeholder="doubao-seedream-3-0-t2i-250415"
+              onChange={(e) => setForm({ ...form, imageModel: e.target.value })}
+              onBlur={() => save({})}
+              spellCheck={false}
+            />
+            <p className="mt-1 text-[10px] leading-relaxed text-ink3">
+              文生图与视频分镜图会调用图片接口；留空则用本地程序化画面。Base URL 与 Key 复用上方配置。
+            </p>
+          </div>
           <p className="rounded-field bg-[#fafafa] px-3 py-2 text-[10.5px] leading-relaxed text-ink3">
-            Key 只保存在浏览器的 IndexedDB 中，不会上传。留空则使用内置模板引擎演示完整流程。
+            Key 只保存在浏览器的 IndexedDB 中，不会上传。留空且地址是 localhost 时会直连本地 Ollama / LM Studio；其他地址需要填 Key。
+            <br />
+            本地 Ollama：先执行 <code>ollama serve</code> 和 <code>ollama pull qwen2.5-coder</code>，模型名与上方保持一致；若浏览器拦截跨域，用 <code>OLLAMA_ORIGINS=* ollama serve</code> 启动。
           </p>
         </div>
       )}

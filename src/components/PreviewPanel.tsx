@@ -9,13 +9,17 @@ import {
   Rocket,
   Share2,
   Smartphone,
+  Sparkles,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import type { Workspace } from '../hooks/useWorkspace'
 import { downloadText } from '../lib/utils'
+import { scopeHtml } from '../lib/scope'
 import { ENTRY_PATH } from '../types'
 
-type Tab = 'preview' | 'code'
+type Tab = 'preview' | 'code' | 'create'
+
+const CreateStudio = lazy(() => import('../studio/create'))
 
 function CodeView({ ws }: { ws: Workspace }) {
   const files = ws.activeVersion?.files ?? []
@@ -87,15 +91,21 @@ export default function PreviewPanel({
   const [nonce, setNonce] = useState(0)
 
   const html = ws.previewHtml
+  const scoped = useMemo(
+    () => (html ? scopeHtml(html, ws.activeId ?? 'draft') : ''),
+    [html, ws.activeId],
+  )
   const streaming = ws.messages.some((m) => m.status === 'streaming')
 
   useEffect(() => {
-    if (html) setTab('preview')
+    if (html && tab !== 'create') setTab('preview')
+    // 只在产物更新时自动回到预览；用户主动停留在创作页时不打断
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [html])
 
   const openInNewTab = () => {
     if (!html) return
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' })
+    const blob = new Blob([scoped], { type: 'text/html;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     window.open(url, '_blank')
     setTimeout(() => URL.revokeObjectURL(url), 60_000)
@@ -123,6 +133,15 @@ export default function PreviewPanel({
             <Code2 className="h-3 w-3" />
             代码
           </button>
+          <button
+            onClick={() => setTab('create')}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-medium transition-colors ${
+              tab === 'create' ? 'bg-white text-ink1 shadow-soft' : 'text-ink2'
+            }`}
+          >
+            <Sparkles className="h-3 w-3" />
+            创作
+          </button>
         </div>
 
         {streaming && (
@@ -139,7 +158,7 @@ export default function PreviewPanel({
           </span>
         )}
 
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className={`ml-auto items-center gap-1.5 ${tab === 'create' ? 'hidden' : 'flex'}`}>
           {ws.versions.length > 0 && (
             <select
               value={ws.activeVersionId ?? ''}
@@ -206,8 +225,18 @@ export default function PreviewPanel({
         </div>
       </header>
 
-      <div className="min-h-0 flex-1 p-3">
-        {tab === 'code' ? (
+      <div className={tab === 'create' ? 'min-h-0 flex-1' : 'min-h-0 flex-1 p-3'}>
+        {tab === 'create' ? (
+          <Suspense
+            fallback={
+              <div className="grid h-full place-items-center bg-[#08090d] text-[12px] text-white/40">
+                正在加载创作台…
+              </div>
+            }
+          >
+            <CreateStudio embedded />
+          </Suspense>
+        ) : tab === 'code' ? (
           <CodeView ws={ws} />
         ) : html ? (
           <div
@@ -218,8 +247,8 @@ export default function PreviewPanel({
             <iframe
               key={`${ws.activeVersionId}-${nonce}`}
               title="应用预览"
-              srcDoc={html}
-              sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"
+              srcDoc={scoped}
+              sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-downloads"
               className="h-full w-full border-0 bg-white"
             />
           </div>

@@ -16,6 +16,11 @@ function normalizeBase(baseUrl: string): string {
   return baseUrl.trim().replace(/\/+$/, '')
 }
 
+/** 本地 Ollama / LM Studio 这类网关不校验 Key，允许留空 */
+export function isLocalEndpoint(baseUrl: string): boolean {
+  return /^(https?:\/\/)?(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:\d+)?/i.test(baseUrl.trim())
+}
+
 /**
  * 调用 OpenAI 兼容的 /chat/completions 流式接口。
  * 兼容 OpenAI、DeepSeek、火山方舟、通义、Ollama 等任何遵循该协议的网关。
@@ -28,15 +33,17 @@ export async function streamChat(
 ): Promise<void> {
   const base = normalizeBase(settings.baseUrl)
   if (!base) throw new LlmError('未配置 API Base URL', '请在「设置」里填写兼容 OpenAI 的接口地址')
-  if (!settings.apiKey) throw new LlmError('未配置 API Key', '请在「设置」里填写 API Key')
+  if (!settings.apiKey && !isLocalEndpoint(base)) {
+    throw new LlmError('未配置 API Key', '请在「设置」里填写 API Key，或使用本地 Ollama')
+  }
 
   const url = `${base}/chat/completions`
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (settings.apiKey) headers.Authorization = `Bearer ${settings.apiKey}`
+
   const res = await fetch(url, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${settings.apiKey}`,
-    },
+    headers,
     body: JSON.stringify({
       model: settings.model,
       messages: turns,
@@ -107,5 +114,6 @@ function handleEvent(rawEvent: string, onDelta: (t: string) => void) {
 }
 
 export function isConfigured(settings: LlmSettings): boolean {
-  return Boolean(settings.baseUrl.trim() && settings.apiKey.trim() && settings.model.trim())
+  const base = settings.baseUrl.trim()
+  return Boolean(base && settings.model.trim() && (settings.apiKey.trim() || isLocalEndpoint(base)))
 }

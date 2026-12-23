@@ -118,6 +118,8 @@ export type AppSettings = {
   deepResearch: boolean
   raceMode: boolean
   accent: string
+  /** 图片模型（可选）：用于文生图与分镜图，留空则本地程序化生成 */
+  imageModel?: string
   connectors: Record<string, boolean>
   credits: number
 }
@@ -132,6 +134,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   deepResearch: false,
   raceMode: false,
   accent: 'atoms',
+  imageModel: '',
   connectors: { github: false, supabase: false, stripe: false, figma: false },
   credits: 70,
 }

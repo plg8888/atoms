@@ -20,6 +20,7 @@ import Landing from './views/landing'
 const VideoStudio = lazy(() => import('./studio/video'))
 const GameStudio = lazy(() => import('./studio/game'))
 const ImageStudio = lazy(() => import('./studio/image'))
+const CreateStudio = lazy(() => import('./studio/create'))
 
 type DialogKind = 'publish' | 'share' | null
 
@@ -38,6 +39,9 @@ export default function App() {
   useEffect(() => {
     if (route.name === 'project') {
       if (ws.activeId !== route.id) ws.openProject(route.id)
+    } else if (route.name === 'app') {
+      // 回首页即结束当前项目，避免下一次发送续写上一个项目
+      if (ws.activeId) ws.goHome()
     } else if (route.name === 'projects') {
       if (ws.activeId) ws.goHome()
     }
@@ -66,7 +70,12 @@ export default function App() {
     )
   }
 
-  if (route.name === 'video' || route.name === 'game' || route.name === 'image') {
+  if (
+    route.name === 'video' ||
+    route.name === 'game' ||
+    route.name === 'image' ||
+    route.name === 'create'
+  ) {
     return (
       <Suspense
         fallback={
@@ -79,8 +88,10 @@ export default function App() {
           <VideoStudio onExit={() => navigate('/')} />
         ) : route.name === 'game' ? (
           <GameStudio onExit={() => navigate('/')} />
-        ) : (
+        ) : route.name === 'image' ? (
           <ImageStudio onExit={() => navigate('/')} />
+        ) : (
+          <CreateStudio onExit={() => navigate('/')} />
         )}
       </Suspense>
     )
