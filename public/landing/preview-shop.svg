@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+  <defs>
+    <linearGradient id="plum" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6d3a6f"/>
+      <stop offset="45%" stop-color="#3a1a3d"/>
+      <stop offset="100%" stop-color="#8f4a63"/>
+    </linearGradient>
+    <radialGradient id="plumLight" cx="35%" cy="30%" r="60%">
+      <stop offset="0" stop-color="#e6b6cf"/>
+      <stop offset="55%" stop-color="#a35f86"/>
+      <stop offset="100%" stop-color="#3d1f3f"/>
+    </radialGradient>
+    <filter id="pshadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#6a4a28" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <rect width="960" height="600" fill="#f8edd3"/>
+
+  <!-- 单词标 -->
+  <g transform="translate(480 44) rotate(-1.6)">
+    <rect x="-86" y="-22" width="172" height="44" rx="22" fill="#fdfaf1" stroke="#2b1720" stroke-width="2.4"/>
+    <text x="0" y="9" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="27" fill="#2b1720" letter-spacing="-1">windfall.</text>
+  </g>
+
+  <text x="480" y="120" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#3c2a2a">So what fell this week?</text>
+
+  <!-- 大标题 -->
+  <g text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-weight="800" fill="#2b1720">
+    <text x="480" y="196" font-size="58" letter-spacing="-1.6">WINDFALL PLUMS ARE</text>
+    <text x="342" y="258" font-size="58" letter-spacing="-1.6">BECOMING SORBET</text>
+    <text x="700" y="258" font-size="58" letter-spacing="-1.6">THE</text>
+    <text x="480" y="320" font-size="58" letter-spacing="-1.6">COLDEST WAY TO EAT</text>
+    <text x="480" y="382" font-size="58" letter-spacing="-1.6">OCTOBER.</text>
+  </g>
+
+  <!-- 标题里的果子 -->
+  <g filter="url(#pshadow)">
+    <rect x="567" y="212" width="86" height="50" rx="25" fill="url(#plum)" transform="rotate(-6 610 237)"/>
+    <circle cx="592" cy="232" r="12" fill="#c58aa8" opacity="0.8"/>
+    <circle cx="617" cy="244" r="9" fill="#7a3f60" opacity="0.9"/>
+    <circle cx="634" cy="228" r="7" fill="#e2b3c6" opacity="0.7"/>
+  </g>
+
+  <!-- 说明 -->
+  <g text-anchor="middle" font-family="Arial, sans-serif" font-size="12.5" fill="#3c2a2a">
+    <text x="480" y="428">Windfall is a twelve-seat parlour on Example Street. Every</text>
+    <text x="480" y="448">morning we take the fruit the market couldn't sell, cook it into</text>
+    <text x="480" y="468">twelve small batches, and when a tub is scraped clean, that</text>
+    <text x="480" y="488">flavour waits for next year.</text>
+  </g>
+
+  <!-- 底部胶囊 -->
+  <g>
+    <rect x="24" y="532" width="168" height="42" rx="21" fill="#fdfaf1" stroke="#2b1720" stroke-width="1.8"/>
+    <circle cx="46" cy="553" r="5" fill="#4f8f4f"/>
+    <text x="60" y="558" font-family="Arial, sans-serif" font-size="11" fill="#2b1720">Open daily from noon</text>
+  </g>
+
+  <g>
+    <rect x="238" y="532" width="484" height="46" rx="23" fill="#fdfaf1" stroke="#2b1720" stroke-width="1.8"/>
+    <rect x="238" y="532" width="484" height="46" rx="23" fill="#ffffff" opacity="0.4"/>
+    <rect x="348" y="524" width="86" height="34" rx="17" fill="#fdfaf1" stroke="#2b1720" stroke-width="1.6"/>
+    <g font-family="Arial, sans-serif" font-size="11" fill="#2b1720">
+      <text x="268" y="560">Flavours</text>
+      <text x="366" y="546">Mornings</text>
+      <text x="466" y="560">Questions</text>
+      <text x="556" y="560">Prices</text>
+      <text x="626" y="560">Visit</text>
+    </g>
+  </g>
+
+  <g>
+    <rect x="748" y="532" width="188" height="42" rx="21" fill="#fdfaf1" stroke="#2b1720" stroke-width="1.8"/>
+    <text x="772" y="558" font-family="Arial, sans-serif" font-size="11" fill="#2b1720">Order a pint</text>
+    <circle cx="906" cy="553" r="14" fill="none" stroke="#2b1720" stroke-width="1.6"/>
+    <path d="M901 558 L911 548 M903 548 L911 548 L911 556" stroke="#2b1720" stroke-width="1.6" fill="none"/>
+  </g>
+
+  <!-- 纸纹 -->
+  <rect width="960" height="600" fill="#8a6b3a" opacity="0.03"/>
+</svg>

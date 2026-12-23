@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+  <defs>
+    <linearGradient id="vs" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d2c22"/>
+      <stop offset="55%" stop-color="#1d5440"/>
+      <stop offset="100%" stop-color="#386b3b"/>
+    </linearGradient>
+    <radialGradient id="vg" cx="50%" cy="35%" r="60%">
+      <stop offset="0" stop-color="#f6ffe8" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#04120c" stop-opacity="0.55"/>
+    </radialGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f6bff" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#3f6bff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="b26" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <filter id="card" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#04140c" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="960" height="600" fill="#f8f8f5"/>
+
+  <!-- 顶部导航 -->
+  <rect width="960" height="46" fill="#ffffff"/>
+  <text x="22" y="29" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#16241a">✦ Verdant</text>
+  <g font-family="Arial, sans-serif" font-size="10.5" fill="#4a5750">
+    <text x="556" y="28">Home</text>
+    <text x="604" y="28">Solutions</text>
+    <text x="668" y="28">Pricing</text>
+    <text x="722" y="28">Contact</text>
+  </g>
+  <rect x="866" y="11" width="74" height="25" rx="12.5" fill="#111"/>
+  <text x="903" y="27.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" fill="#fff">Start Free</text>
+  <line x1="0" y1="46" x2="960" y2="46" stroke="#e8ebe6" stroke-width="1"/>
+
+  <!-- Hero -->
+  <rect y="46" width="960" height="306" fill="url(#vs)"/>
+  <g filter="url(#b26)" opacity="0.85">
+    <circle cx="105" cy="130" r="86" fill="#8fbe46"/>
+    <circle cx="212" cy="88" r="54" fill="#d7c94a"/>
+    <circle cx="40" cy="226" r="74" fill="#5f9b3c"/>
+    <circle cx="872" cy="108" r="78" fill="#d8bd3f"/>
+    <circle cx="800" cy="222" r="64" fill="#7fae3f"/>
+    <circle cx="930" cy="286" r="70" fill="#4d7f33"/>
+    <circle cx="300" cy="268" r="56" fill="#95b84a"/>
+  </g>
+  <rect y="46" width="960" height="306" fill="url(#vg)"/>
+
+  <g text-anchor="middle">
+    <rect x="380" y="76" width="200" height="20" rx="10" fill="#ffffff" opacity="0.14"/>
+    <text x="480" y="90" font-family="Arial, sans-serif" font-size="8.5" fill="#eef6ea">Introducing AI-powered workflows ↗</text>
+    <text x="480" y="150" font-family="Georgia, serif" font-size="42" fill="#ffffff">The Future of</text>
+    <text x="480" y="196" font-family="Georgia, serif" font-size="42" font-style="italic" fill="#ffffff">Effortless Growth</text>
+    <text x="480" y="226" font-family="Arial, sans-serif" font-size="10.5" fill="#dfeade" opacity="0.9">Automate your operations with intelligent workflows that adapt and scale —</text>
+    <text x="480" y="241" font-family="Arial, sans-serif" font-size="10.5" fill="#dfeade" opacity="0.9">so your team can focus on what grows the business.</text>
+  </g>
+  <rect x="420" y="258" width="80" height="26" rx="13" fill="#111827"/>
+  <text x="460" y="275" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#ffffff">Start Free</text>
+  <circle cx="524" cy="271" r="13" fill="#ffffff"/>
+  <path d="M521 265 L530 271 L521 277 Z" fill="#111827"/>
+
+  <!-- 仪表盘 -->
+  <g filter="url(#card)">
+    <rect x="188" y="298" width="584" height="330" rx="10" fill="#ffffff"/>
+  </g>
+  <rect x="188" y="298" width="584" height="30" rx="10" fill="#ffffff"/>
+  <circle cx="208" cy="313" r="5" fill="#16241a"/>
+  <text x="220" y="317" font-family="Arial, sans-serif" font-size="9" font-weight="700" fill="#16241a">Verdant</text>
+  <rect x="330" y="305" width="150" height="16" rx="8" fill="#f4f5f3"/>
+  <text x="342" y="316" font-family="Arial, sans-serif" font-size="7.6" fill="#9aa39c">Search</text>
+  <rect x="560" y="304" width="62" height="17" rx="8.5" fill="#111827"/>
+  <text x="591" y="315.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="7" fill="#fff">Move Money</text>
+  <circle cx="646" cy="313" r="8" fill="#eef0ec"/>
+  <circle cx="668" cy="313" r="8" fill="#dfe6ff"/>
+  <circle cx="690" cy="313" r="9" fill="#8fa7ff"/>
+  <line x1="188" y1="328" x2="772" y2="328" stroke="#eef0ec"/>
+
+  <!-- 侧栏 -->
+  <rect x="188" y="328" width="118" height="300" fill="#fafbf9"/>
+  <line x1="306" y1="328" x2="306" y2="628" stroke="#eef0ec"/>
+  <text x="200" y="348" font-family="Arial, sans-serif" font-size="7.4" fill="#6c7a70">MAIN</text>
+  <g font-family="Arial, sans-serif" font-size="8.6">
+    <text x="200" y="368" fill="#16241a" font-weight="700">Home</text>
+    <text x="200" y="388" fill="#68766c">Tasks</text>
+    <text x="200" y="408" fill="#68766c">Transactions</text>
+    <text x="200" y="428" fill="#68766c">Payments</text>
+    <text x="200" y="448" fill="#68766c">Cards</text>
+    <text x="200" y="468" fill="#68766c">Capital</text>
+    <text x="200" y="488" fill="#68766c">Accounts</text>
+    <text x="200" y="516" fill="#68766c">Workflows</text>
+    <text x="200" y="536" fill="#68766c">Automations</text>
+    <text x="200" y="556" fill="#68766c">Notifications</text>
+    <text x="200" y="576" fill="#68766c">Settings</text>
+  </g>
+  <rect x="196" y="380" width="4" height="10" rx="2" fill="#3f6bff"/>
+
+  <!-- 主区 -->
+  <text x="320" y="352" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#16241a">Welcome, Maya</text>
+  <g>
+    <rect x="320" y="362" width="34" height="16" rx="8" fill="#111827"/>
+    <text x="337" y="373.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="7" fill="#fff">Send</text>
+    <rect x="360" y="362" width="44" height="16" rx="8" fill="#f2f4f1"/>
+    <text x="382" y="373.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="7" fill="#5a685f">Request</text>
+    <rect x="410" y="362" width="50" height="16" rx="8" fill="#f2f4f1"/>
+    <text x="435" y="373.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="7" fill="#5a685f">Transfer</text>
+    <rect x="466" y="362" width="46" height="16" rx="8" fill="#f2f4f1"/>
+    <text x="489" y="373.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="7" fill="#5a685f">Deposit</text>
+    <rect x="518" y="362" width="44" height="16" rx="8" fill="#f2f4f1"/>
+    <text x="540" y="373.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="7" fill="#5a685f">Pay Bill</text>
+    <rect x="568" y="362" width="52" height="16" rx="8" fill="#f2f4f1"/>
+    <text x="594" y="373.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="7" fill="#5a685f">Create Invoice</text>
+    <text x="740" y="373" text-anchor="end" font-family="Arial, sans-serif" font-size="7" fill="#8b978f">Customize</text>
+  </g>
+
+  <!-- 余额卡 -->
+  <rect x="320" y="388" width="286" height="120" rx="8" fill="#fbfcfa" stroke="#eef0ec"/>
+  <text x="332" y="404" font-family="Arial, sans-serif" font-size="7.6" fill="#68766c">Verdant Balance</text>
+  <text x="332" y="428" font-family="Georgia, serif" font-size="24" fill="#16241a">$8,450,190</text>
+  <text x="414" y="424" font-family="Arial, sans-serif" font-size="7.6" fill="#c3ccc4">.32</text>
+  <text x="332" y="446" font-family="Arial, sans-serif" font-size="7.2" fill="#8b978f">Last 30 days</text>
+  <text x="382" y="446" font-family="Arial, sans-serif" font-size="7.2" fill="#2f8f5b">+$1.8M</text>
+  <text x="420" y="446" font-family="Arial, sans-serif" font-size="7.2" fill="#c05a5a">-$900K</text>
+  <path d="M332 494 C 356 486, 368 470, 386 476 S 412 492, 432 486 S 460 462, 480 470 S 512 486, 536 476 S 570 452, 596 462"
+    fill="none" stroke="#3f6bff" stroke-width="2"/>
+  <path d="M332 494 C 356 486, 368 470, 386 476 S 412 492, 432 486 S 460 462, 480 470 S 512 486, 536 476 S 570 452, 596 462 L596 502 L332 502 Z"
+    fill="url(#area)"/>
+
+  <!-- 账户列表 -->
+  <rect x="616" y="388" width="146" height="120" rx="8" fill="#fbfcfa" stroke="#eef0ec"/>
+  <text x="626" y="404" font-family="Arial, sans-serif" font-size="7.6" fill="#68766c">Accounts</text>
+  <g font-family="Arial, sans-serif" font-size="7.4" fill="#68766c">
+    <text x="626" y="426">Credit</text>
+    <text x="626" y="452">Treasury</text>
+    <text x="626" y="478">Operations</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="7.4" fill="#16241a" text-anchor="end">
+    <text x="752" y="426">$98,125.50</text>
+    <text x="752" y="452">$6,750,200.00</text>
+    <text x="752" y="478">$1,592,864.82</text>
+  </g>
+  <line x1="626" y1="434" x2="752" y2="434" stroke="#f0f2ef"/>
+  <line x1="626" y1="460" x2="752" y2="460" stroke="#f0f2ef"/>
+
+  <!-- 交易表 -->
+  <rect x="320" y="520" width="442" height="96" rx="8" fill="#fbfcfa" stroke="#eef0ec"/>
+  <g font-family="Arial, sans-serif" font-size="7.2" fill="#98a29a">
+    <text x="332" y="538">Date</text>
+    <text x="402" y="538">Description</text>
+    <text x="596" y="538">Amount</text>
+    <text x="668" y="538">Status</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="7.2" fill="#4a5750">
+    <text x="332" y="556">Jul 5</text><text x="402" y="556">AWS</text><text x="596" y="556">-$5,200</text>
+    <text x="332" y="574">Jul 4</text><text x="402" y="574">Client Payment</text><text x="596" y="574">+$125,000</text>
+    <text x="332" y="592">Jul 3</text><text x="402" y="592">Payroll</text><text x="596" y="592">-$85,450</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="7.2">
+    <text x="668" y="556" fill="#c08a2c">Pending</text>
+    <text x="668" y="574" fill="#2f8f5b">Completed</text>
+    <text x="668" y="592" fill="#2f8f5b">Completed</text>
+  </g>
+</svg>
